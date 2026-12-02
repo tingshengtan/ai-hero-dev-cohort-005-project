@@ -1,0 +1,27 @@
+import { MAX_NOTE_LENGTH } from "~/lib/notes";
+
+export type NoteDraftStatus = {
+  length: number;
+  limit: number;
+  tooLong: boolean;
+  empty: boolean;
+  unchanged: boolean;
+  canSave: boolean;
+};
+
+export function describe(draft: string, savedBody: string): NoteDraftStatus {
+  // The server trims before it validates and stores, so judge the draft the
+  // way the server will see it. The saved body is already trimmed on save.
+  const trimmed = draft.trim();
+  const tooLong = trimmed.length > MAX_NOTE_LENGTH;
+  const empty = trimmed.length === 0;
+  const unchanged = trimmed === savedBody;
+  return {
+    length: draft.length,
+    limit: MAX_NOTE_LENGTH,
+    tooLong,
+    empty,
+    unchanged,
+    canSave: !tooLong && !empty && !unchanged,
+  };
+}
