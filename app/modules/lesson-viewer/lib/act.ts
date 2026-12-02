@@ -10,7 +10,7 @@ import {
 import { defaultNotifications } from "~/lib/notifications.server";
 import { toggleBookmark } from "~/lib/bookmarks.server";
 import { saveNote } from "~/lib/notes.server";
-import { MAX_NOTE_LENGTH } from "~/lib/notes";
+import { noteBodySchema } from "~/lib/notes";
 import { db } from "~/db";
 import { quizzes } from "~/db/schema";
 import { eq } from "drizzle-orm";
@@ -34,16 +34,7 @@ const editCommentSchema = z.object({
   body: z.string(),
 });
 
-const saveNoteSchema = z.object({
-  body: z
-    .string()
-    .trim()
-    .min(1, "Write something before saving your note.")
-    .max(
-      MAX_NOTE_LENGTH,
-      `Your note is over ${MAX_NOTE_LENGTH.toLocaleString("en")} characters, so it was not saved.`
-    ),
-});
+const saveNoteSchema = z.object({ body: noteBodySchema });
 
 const deleteCommentSchema = z.object({
   intent: z.literal("delete-comment"),

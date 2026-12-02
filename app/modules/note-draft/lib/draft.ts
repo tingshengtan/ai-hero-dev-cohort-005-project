@@ -1,4 +1,4 @@
-import { MAX_NOTE_LENGTH } from "~/lib/notes";
+import { MAX_NOTE_LENGTH, noteBodySchema } from "~/lib/notes";
 
 export type NoteDraftStatus = {
   length: number;
@@ -25,6 +25,6 @@ export function judgeNoteDraft(
     tooLong,
     empty,
     unchanged,
-    canSave: !tooLong && !empty && !unchanged,
+    canSave: noteBodySchema.safeParse(draft).success && !unchanged,
   };
 }
