@@ -3,6 +3,7 @@ import type { Route } from "./+types/courses.$slug.lessons.$lessonId";
 import { coursePermissions } from "~/modules/permissions/course-permissions.server";
 import { Button } from "~/components/ui/button";
 import { AlertTriangle } from "lucide-react";
+import { z } from "zod";
 import { LockedLesson } from "~/components/lesson-locked";
 import { FullLesson } from "~/components/lesson-full";
 import {
@@ -11,6 +12,16 @@ import {
   loadLessonPage,
   runLessonAction,
 } from "~/modules/lesson-viewer/index.server";
+
+const lessonParamsSchema = z.object({
+  lessonId: z.coerce.number().int().positive(),
+});
+
+function lessonIdFrom(params: { lessonId: string }): number {
+  const parsed = lessonParamsSchema.safeParse(params);
+  if (!parsed.success) throw data("Lesson not found", { status: 404 });
+  return parsed.data.lessonId;
+}
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const title = loaderData?.lesson?.title ?? "Lesson";
@@ -29,7 +40,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw data("Lesson not found", { status: 404 });
   }
 
-  return loadLessonPage(decisions, Number(params.lessonId));
+  return loadLessonPage(decisions, lessonIdFrom(params));
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
@@ -55,7 +66,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     formData,
     person,
     ref,
-    lessonId: Number(params.lessonId),
+    lessonId: lessonIdFrom(params),
   });
 }
 
