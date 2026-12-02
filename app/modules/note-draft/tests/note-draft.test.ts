@@ -44,9 +44,9 @@ describe("describeNoteDraft", () => {
     expect(status.canSave).toBe(false);
   });
 
-  it("judges the limit on the trimmed text, as the server does", () => {
+  it("counts and judges the trimmed text, as the server does", () => {
     const status = describeNoteDraft(` ${"a".repeat(MAX_NOTE_LENGTH)} `, "");
-    expect(status.length).toBe(MAX_NOTE_LENGTH + 2);
+    expect(status.length).toBe(MAX_NOTE_LENGTH);
     expect(status.tooLong).toBe(false);
   });
 });
